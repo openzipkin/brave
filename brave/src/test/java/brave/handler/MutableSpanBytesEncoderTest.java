@@ -126,6 +126,18 @@ class MutableSpanBytesEncoderTest {
             "{\"traceId\":\"0000000000000001\",\"id\":\"0000000000000001\",\"name\":\"\\\"\\\\\\t\\b\\n\\r\\f\",\"annotations\":[{\"timestamp\":1,\"value\":\"\\u2028 and \\u2029\"}],\"tags\":{\"\\\"foo\":\"Database error: ORA-00942:\\u2028 and \\u2029 table or view does not exist\\n\"}}");
   }
 
+  /** A name truncated mid-emoji and then suffixed must not leave NUL bytes in the JSON. */
+  @Test void brokenSurrogateInJson_JSON_V2() {
+    MutableSpan span = new MutableSpan();
+    span.traceId("1");
+    span.id("1");
+    span.name("GET /\uD83D…");
+
+    assertThat(new String(encoder.encode(span), UTF_8))
+        .isEqualTo(
+            "{\"traceId\":\"0000000000000001\",\"id\":\"0000000000000001\",\"name\":\"GET /?…\"}");
+  }
+
   @Test void span_minimum_JSON_V2() {
     MutableSpan span = new MutableSpan();
     span.traceId("7180c278b62e8f6a216a2aea45d08fc9");

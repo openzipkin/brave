@@ -98,12 +98,12 @@ public final class WriteBuffer {
           writeByte('?');
           break;
         }
-        char low = string.charAt(++i);
+        char low = string.charAt(i + 1);
         if (!Character.isLowSurrogate(low)) { // Malformed or not UTF-8
           writeByte('?');
-          writeByte(Character.isHighSurrogate(low) ? '?' : low);
-          continue;
+          continue; // encode the next character on its own, as utf8SizeInBytes does
         }
+        i++;
         // Write the 21-bit character using 4 bytes
         // See http://www.unicode.org/versions/Unicode7.0.0/ch03.pdf#G2630
         int codePoint = Character.toCodePoint(ch, low);
