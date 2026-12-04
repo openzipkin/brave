@@ -69,6 +69,24 @@ class WriteBufferTest {
         .isEqualTo("\uD83C\uDC00?c");
   }
 
+  /** The character after a broken high surrogate must be encoded, not truncated to one byte. */
+  @Test void utf8_brokenLowSurrogate_nonAscii() {
+    for (String test : Arrays.asList(
+        "a\uD83D…", // high surrogate followed by an ellipsis, as left by truncation
+        "a\uD83Dé",
+        "\uD83C🀀" // two high surrogates, the second one starts a valid pair
+    )) {
+      byte[] expected = test.getBytes(UTF_8); // the JRE replaces the broken surrogate with '?'
+      assertThat(WriteBuffer.utf8SizeInBytes(test))
+          .isEqualTo(expected.length);
+
+      byte[] bytes = new byte[expected.length];
+      WriteBuffer.wrap(bytes).writeUtf8(test);
+      assertThat(bytes)
+          .containsExactly(expected);
+    }
+  }
+
   @Test void utf8_matchesJRE() {
     // examples from http://utf8everywhere.org/
     for (String string : Arrays.asList(
