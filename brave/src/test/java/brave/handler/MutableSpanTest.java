@@ -581,6 +581,26 @@ public class MutableSpanTest {
     }
   }
 
+  @Test void clone_copiesSpan() {
+    for (Supplier<MutableSpan> constructor : PERMUTATIONS) {
+      MutableSpan span = constructor.get();
+      assertThat(span.clone()).isEqualTo(span).isNotSameAs(span);
+    }
+
+    MutableSpan span = new MutableSpan();
+    span.annotate(1100L, "foo");
+    span.tag("http.path", "/api");
+
+    // clone doesn't share internal arrays, so mutations don't leak between instances
+    MutableSpan span2 = span.clone();
+    assertThat(span2.annotations).isNotSameAs(span.annotations);
+    assertThat(span2.tags).isNotSameAs(span.tags);
+    assertEqualWithSameHashCode(span, span2);
+
+    span2.tag("http.path", "/api2");
+    assertThat(span.tag("http.path")).isEqualTo("/api");
+  }
+
   @Test void copyConstructor() {
     for (Supplier<MutableSpan> constructor : PERMUTATIONS) {
       MutableSpan span = constructor.get();

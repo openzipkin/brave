@@ -189,6 +189,17 @@ public final class MutableSpan implements Cloneable {
   }
 
   /**
+   * Returns a copy of this span, the same as the {@linkplain #MutableSpan(MutableSpan) copy
+   * constructor}. Use this to transfer a span to another thread when another {@link SpanHandler}
+   * may still mutate the original.
+   *
+   * @since 6.4
+   */
+  @Override public MutableSpan clone() {
+    return new MutableSpan(this);
+  }
+
+  /**
    * Returns the {@linkplain TraceContext#traceIdString() trace ID}
    *
    * @since 5.12
