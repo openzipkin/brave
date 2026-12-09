@@ -327,7 +327,7 @@ class EntrySplitterTest {
   @Test void toleratesButIgnores_empty() {
     entrySplitter.parse(parseIntoMap, map, "");
 
-    assertThat(map.isEmpty());
+    assertThat(map).isEmpty();
   }
 
   @Test void toleratesButIgnores_onlyWhitespace() {
@@ -336,7 +336,7 @@ class EntrySplitterTest {
       entrySplitter.parse(parseIntoMap, map, w + w);
     }
 
-    assertThat(map.isEmpty());
+    assertThat(map).isEmpty();
   }
 
   @Test void toleratesButIgnores_emptyMembers() {
@@ -349,7 +349,7 @@ class EntrySplitterTest {
       entrySplitter.parse(parseIntoMap, map, w + "," + w + "," + w);
     }
 
-    assertThat(map.isEmpty());
+    assertThat(map).isEmpty();
   }
 
   @Test void builder_illegal() {

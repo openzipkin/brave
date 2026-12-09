@@ -335,14 +335,14 @@ class CorrelationScopeDecoratorTest {
         entry("spanId", "0000000000000003")
       );
     }
-    assertThat(map.isEmpty());
+    assertThat(map).isEmpty();
   }
 
   @Test void addsAndRemoves_onlyTraceId() {
     try (Scope scope = onlyTraceIdDecorator.decorateScope(contextWithBaggage, mock(Scope.class))) {
       assertThat(map).containsOnly(entry("X-B3-TraceId", "0000000000000001"));
     }
-    assertThat(map.isEmpty());
+    assertThat(map).isEmpty();
   }
 
   @Test void addsAndRemoves_onlyBaggageField() {
@@ -350,7 +350,7 @@ class CorrelationScopeDecoratorTest {
     try (Scope scope = onlyScopeDecorator.decorateScope(contextWithBaggage, mock(Scope.class))) {
       assertThat(map).containsOnly(entry(FIELD.name(), "romeo"));
     }
-    assertThat(map.isEmpty());
+    assertThat(map).isEmpty();
 
     FLUSH_FIELD.baggageField().updateValue(contextWithBaggage, "excel");
     try (
@@ -358,7 +358,7 @@ class CorrelationScopeDecoratorTest {
       assertThat(map).containsOnly(entry("flushed", "excel"));
     }
 
-    assertThat(map.isEmpty());
+    assertThat(map).isEmpty();
   }
 
   @Test void addsAndRemoves_withMultipleBaggageField() {
@@ -374,7 +374,7 @@ class CorrelationScopeDecoratorTest {
         entry(LOCAL_FIELD.name(), "abcd")
       );
     }
-    assertThat(map.isEmpty());
+    assertThat(map).isEmpty();
 
     FLUSH_FIELD.baggageField().updateValue(contextWithBaggage, "excel");
     try (
@@ -388,7 +388,7 @@ class CorrelationScopeDecoratorTest {
         entry("flushed", "excel")
       );
     }
-    assertThat(map.isEmpty());
+    assertThat(map).isEmpty();
   }
 
   @Test void revertsChanges() {
