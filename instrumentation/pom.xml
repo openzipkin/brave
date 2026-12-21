@@ -32,6 +32,7 @@
     <module>httpclient</module>
     <module>httpclient5</module>
     <module>jaxrs2</module>
+    <module>jaxrs3-jakarta</module>
     <module>jersey-server</module>
     <module>jersey-server-jakarta</module>
     <module>jdbi3</module>
