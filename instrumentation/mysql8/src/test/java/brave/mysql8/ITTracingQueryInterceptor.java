@@ -41,6 +41,7 @@ class ITTracingQueryInterceptor {
       .currentTraceContext(currentTraceContext).addSpanHandler(spans).build();
 
   Connection connection;
+  String jdbcUrl;
 
   @BeforeEach void init() throws SQLException {
     StringBuilder url = new StringBuilder("jdbc:mysql://");
@@ -55,15 +56,20 @@ class ITTracingQueryInterceptor {
     url.append("&zipkinServiceName=").append("myservice");
     url.append("&serverTimezone=").append("UTC");
 
+    jdbcUrl = url.toString();
+    connection = openConnection(jdbcUrl);
+    spans.clear();
+  }
+
+  Connection openConnection(String url) throws SQLException {
     MysqlDataSource dataSource = new MysqlDataSource();
-    dataSource.setUrl(url.toString());
+    dataSource.setUrl(url);
 
     dataSource.setUser(System.getenv("MYSQL_USER"));
     assumeTrue(dataSource.getUser() != null,
       "Minimally, the environment variable MYSQL_USER must be set");
     dataSource.setPassword(envOr("MYSQL_PASS", ""));
-    connection = dataSource.getConnection();
-    spans.clear();
+    return dataSource.getConnection();
   }
 
   @AfterEach void close() throws SQLException {
@@ -131,6 +137,23 @@ class ITTracingQueryInterceptor {
     assertThat(spans)
       .flatExtracting(s -> s.tags().entrySet())
       .containsExactly(entry("sql.query", QUERY));
+  }
+
+  @MethodSource("exceptionsTraced")
+  @ParameterizedTest(name = "exceptions traced: {0}")
+  void omitsQueryTagWhenDisabled(boolean exceptionsTraced) throws Exception {
+    connection.close();
+    String url = jdbcUrl + "&zipkinIncludeSqlQuery=false";
+    if (exceptionsTraced) {
+      url += "&exceptionInterceptors=" + TracingExceptionInterceptor.class.getName();
+    }
+    connection = openConnection(url);
+    spans.clear();
+    prepareExecuteSelect(QUERY);
+
+    assertThat(spans).hasSize(1);
+    assertThat(spans.get(0).name()).isEqualTo("query");
+    assertThat(spans.get(0).tags()).doesNotContainKey("sql.query");
   }
 
   @MethodSource("exceptionsTraced")

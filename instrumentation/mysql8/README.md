@@ -16,3 +16,7 @@ By default, the service name corresponding to your database uses the format
 
 The current tracing component is used at runtime. Until you have
 instantiated `brave.Tracing`, no traces will appear.
+
+To omit the SQL query tag, append `&zipkinIncludeSqlQuery=false` to the connection URL.
+The default is `true`. When disabled, spans are named `query` so that SQL text
+cannot appear in the span name either.

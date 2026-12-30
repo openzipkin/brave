@@ -43,15 +43,22 @@ public class TracingQueryInterceptor implements QueryInterceptor {
     Span span = ThreadLocalSpan.CURRENT_TRACER.next();
     if (span == null || span.isNoop()) return null;
 
-    String sql = sqlSupplier.get();
-    int spaceIndex = sql.indexOf(' '); // Allow span names of single-word statements like COMMIT
-    span.kind(CLIENT).name(spaceIndex == -1 ? sql : sql.substring(0, spaceIndex));
-    span.tag("sql.query", sql);
+    span.kind(CLIENT);
+    if (includeSqlQuery) {
+      String sql = sqlSupplier.get();
+      int spaceIndex = sql.indexOf(' '); // Allow span names of single-word statements like COMMIT
+      span.name(spaceIndex == -1 ? sql : sql.substring(0, spaceIndex));
+      span.tag("sql.query", sql);
+    } else {
+      // A statement without spaces can contain literals, so don't derive the name from SQL.
+      span.name("query");
+    }
     parseServerIpAndPort(connection, span);
     span.start();
     return null;
   }
 
+  private boolean includeSqlQuery = true;
   private MysqlConnection connection;
   private boolean interceptingExceptions;
 
@@ -119,6 +126,8 @@ public class TracingQueryInterceptor implements QueryInterceptor {
     String exceptionInterceptors = properties.getProperty("exceptionInterceptors");
     TracingQueryInterceptor interceptor = new TracingQueryInterceptor();
     interceptor.connection = mysqlConnection;
+    interceptor.includeSqlQuery = Boolean.parseBoolean(
+      properties.getProperty("zipkinIncludeSqlQuery", "true"));
     interceptor.interceptingExceptions = exceptionInterceptors != null &&
       exceptionInterceptors.contains(TracingExceptionInterceptor.class.getName());
     if (!interceptor.interceptingExceptions) {
