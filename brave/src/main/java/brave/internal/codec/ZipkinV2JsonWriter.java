@@ -148,11 +148,11 @@ public final class ZipkinV2JsonWriter implements WriteBuffer.Writer<MutableSpan>
         b.writeAscii(finishTimestamp - startTimestamp);
       }
     }
-    if (span.localServiceName() != null || span.localIp() != null) {
+    if (span.localServiceName() != null || span.localIp() != null || span.localPort() != 0) {
       wroteField = writeFieldBegin(b, "localEndpoint", wroteField);
       writeEndpoint(b, span.localServiceName(), span.localIp(), span.localPort());
     }
-    if (span.remoteServiceName() != null || span.remoteIp() != null) {
+    if (span.remoteServiceName() != null || span.remoteIp() != null || span.remotePort() != 0) {
       wroteField = writeFieldBegin(b, "remoteEndpoint", wroteField);
       writeEndpoint(b, span.remoteServiceName(), span.remoteIp(), span.remotePort());
     }
@@ -208,11 +208,11 @@ public final class ZipkinV2JsonWriter implements WriteBuffer.Writer<MutableSpan>
       if (sizeInBytes > 0) sizeInBytes++; // ,
       sizeInBytes += 9; // "ipv4":"" or "ipv6":""
       sizeInBytes += ip.length();
-      if (port != 0) {
-        if (sizeInBytes != 1) sizeInBytes++; // ,
-        sizeInBytes += 7; // "port":
-        sizeInBytes += asciiSizeInBytes(port);
-      }
+    }
+    if (port != 0) {
+      if (sizeInBytes > 0) sizeInBytes++; // ,
+      sizeInBytes += 7; // "port":
+      sizeInBytes += asciiSizeInBytes(port);
     }
     return sizeInBytes == 0 ? 0 : sizeInBytes + 2; // {}
   }

@@ -57,6 +57,19 @@ class ZipkinV2JsonWriterTest {
     }
   }
 
+  @Test void endpoint_portWithoutIp() {
+    MutableSpan span = new MutableSpan();
+    span.localServiceName("frontend");
+    span.localPort(8080);
+    span.remotePort(9000);
+
+    jsonWriter.write(span, buffer);
+    String json = "{\"localEndpoint\":{\"serviceName\":\"frontend\",\"port\":8080},"
+      + "\"remoteEndpoint\":{\"port\":9000}}";
+    assertThat(buffer.toString()).isEqualTo(json);
+    assertThat(jsonWriter.sizeInBytes(span)).isEqualTo(json.length());
+  }
+
   @Test void specialCharacters() {
     MutableSpan span = new MutableSpan();
     span.name("\u2028 and \u2029");
